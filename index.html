@@ -141,7 +141,7 @@
   .uh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.uh h3{color:#b91c1c}.uh p{margin:3px 0 0;color:#475569}
   .urgent .wrap{max-height:340px;margin-top:14px}.urgent th{background:#fdecec}
   .chip.w{background:#fff3df;color:#8a4b00}.chip.g{background:#e8edf5;color:#16345c}.chip.v{background:#efe7f8;color:#56308a}
-  @media(max-width:760px){.urgent .wrap{border:1px solid var(--line);max-height:340px}.urgent td,.urgent th{padding:7px 4px;font-size:12px;overflow-wrap:anywhere;white-space:normal}.urgent .chip{padding:2px 4px;font-size:11px}.urgent td:nth-child(-n+2),.urgent th{overflow-wrap:normal}.urgent td:nth-child(2){white-space:nowrap}#prog{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{overflow-wrap:anywhere}}
+  @media(max-width:760px){.urgent .wrap{border:1px solid var(--line);max-height:340px}.urgent td,.urgent th{padding:7px 4px;font-size:12px;overflow-wrap:anywhere;white-space:normal}.urgent .chip{padding:2px 4px;font-size:11px}#ut{min-width:560px}.urgent td:nth-child(-n+2),.urgent th{overflow-wrap:normal}.urgent td:nth-child(2){white-space:nowrap}#prog{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{overflow-wrap:anywhere}}
   #hist{margin-top:22px}#hist .wrap{max-height:340px}
   @media(max-width:760px){#hist td,#hist th{padding:7px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere}}
   .days{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe8d6;border-left:6px solid #15803d;border-radius:12px;padding:10px 18px;margin-bottom:22px;overflow-x:auto;white-space:nowrap}
@@ -197,7 +197,7 @@
     <div class="panel urgent">
       <div class="uh"><div><h3>⏰ Age barred in the next 15 days</h3><p id="status">Loading the list…</p></div>
       <div class="ub"><button id="udl" disabled>Download Excel</button> <button id="updf" disabled>Download PDF</button></div></div>
-      <div class="wrap" id="uw" hidden><table id="ut"><thead><tr><th>No.</th><th>EMIS No.</th><th>Student name</th><th>School name</th><th>Days left</th></tr></thead><tbody id="ub"></tbody></table></div>
+      <div class="wrap" id="uw" hidden><table id="ut"><thead><tr><th>No.</th><th>EMIS No.</th><th>Student name</th><th>School name</th><th>PHC</th><th>Days left</th></tr></thead><tbody id="ub"></tbody></table></div>
     </div>
     <div class="panel"><h3>PHC-wise vaccination coverage</h3><p>Vaccinated out of vaccinated and pending girls. Girls under 14 are not counted. Click a PHC to see its list.</p><div id="prog"></div></div>
     <div class="panel" id="hist" hidden><h3>🕘 Upload and undo history</h3><p>Latest first.</p><div class="wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Excel file</th><th>What changed</th></tr></thead><tbody id="hb_"></tbody></table></div></div>
@@ -519,7 +519,7 @@ function progress(){
   URGENT=LISTS.p.filter(function(r){var d=daysTo(turns(r[10]));return d!==''&&d<=15}); // already oldest first
   $('status').textContent=URGENT.length?girls(URGENT.length)+' will turn 15 and become age barred. Vaccinate them first.':'No pending girl becomes age barred in the next 15 days.';
   $('uw').hidden=!URGENT.length;$('udl').disabled=$('updf').disabled=!URGENT.length;
-  $('ub').innerHTML=URGENT.map(function(r,i){return '<tr><td class="n">'+(i+1)+'</td><td class="n">'+esc(r[8]||'–')+'</td><td class="nm">'+esc(r[7])+'</td><td>'+esc(r[4])+'</td><td class="n"><span class="chip">'+daysText(daysTo(turns(r[10])))+'</span></td></tr>'}).join('');
+  $('ub').innerHTML=URGENT.map(function(r,i){return '<tr><td class="n">'+(i+1)+'</td><td class="n">'+esc(r[8]||'–')+'</td><td class="nm">'+esc(r[7])+'</td><td>'+esc(r[4])+'</td><td>'+esc(r[2])+'</td><td class="n"><span class="chip">'+daysText(daysTo(turns(r[10])))+'</span></td></tr>'}).join('');
   function card(c,go,l,n,t){return '<button class="card" style="--c:'+c+'" data-go="'+go+'"><span>'+l+'</span><b>'+n+'</b><small>'+t+'</small></button>'}
   $('cards').innerHTML=card('#16345c','p','Total girls',num(v+p+b+e),'All four lists')+card('#15803d','v','Vaccinated',num(v),'With upload records')+card('#d97706','v','Coverage %',pc+'%',num(v)+' of '+num(v+p))+card('#1d4ed8','p','Pending',num(p),'Age 14, vaccinate now')+card('#6b3fa0','n','Not yet eligible',num(e),'Under 14')+card('#dc2626','b','Age barred',num(b),'Turned 15, not vaccinated');
   $('cards').querySelectorAll('button').forEach(function(e){e.onclick=function(){openList('',e.dataset.go)}});
@@ -615,9 +615,9 @@ function listData(){
   return {rows:a,type:t,place:place,widths:[6,20,24,50,7,26,14,13,14,14,12],cols:{0:{cellWidth:11},3:{cellWidth:62},5:{cellWidth:44}},file:('HPV '+t+' '+place).replace(/[^A-Za-z0-9 ._-]/g,'')};
 }
 function urgentData(){
-  var a=[['No.','EMIS No.','Student name','School name','Turns 15 on','Days left']];
-  URGENT.forEach(function(r,i){a.push([i+1,String(r[8]),r[7],r[4],dmy(turns(r[10])),daysTo(turns(r[10]))])});
-  return {rows:a,type:'Age barred in 15 days',place:'All blocks',widths:[6,14,28,60,14,10],cols:{0:{cellWidth:11}},file:'HPV age barred in next 15 days'};
+  var a=[['No.','EMIS No.','Student name','School name','PHC','Turns 15 on','Days left']];
+  URGENT.forEach(function(r,i){a.push([i+1,String(r[8]),r[7],r[4],r[2],dmy(turns(r[10])),daysTo(turns(r[10]))])});
+  return {rows:a,type:'Age barred in 15 days',place:'All blocks',widths:[6,14,28,60,24,14,10],cols:{0:{cellWidth:11}},file:'HPV age barred in next 15 days'};
 }
 $('dl').onclick=function(){saveExcel(listData())};$('pdf').onclick=function(){savePdf(listData())};
 $('udl').onclick=function(){saveExcel(urgentData())};$('updf').onclick=function(){savePdf(urgentData())};
