@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HPV Vaccination</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root{--ink:#1c2b33;--mute:#5b6b74;--line:#d9e1e4;--bg:#f8fafc;--card:#fff;--brand:#16345c;--soft:#eaf1fb;--warn:#8a4b00;--warnbg:#fff3df}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Roboto,Arial,sans-serif}
+  header{background:#fff;border-bottom:1px solid #e2e8f0;padding:16px 26px}
+  .in{max-width:1280px;margin:0 auto}
+  header .in{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  h1{font-size:21px;margin:0;font-weight:600}
+  header small{color:#64748b;font-size:13px}
+  main{padding:16px 20px 40px}
+  button{font:inherit;font-weight:600;border-radius:7px;border:1px solid var(--brand);background:#fff;color:var(--brand);padding:9px 15px;cursor:pointer;min-height:42px}
+  button.p{background:var(--brand);color:#fff}
+  
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f2a541;outline-offset:1px}
+  .bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:14px}
+  label{font-size:13px;color:var(--mute);display:block}
+  select,input[type=search],input[type=date]{font:inherit;color:var(--ink);width:100%;margin-top:4px;padding:9px;border:1px solid #b6c4c9;border-radius:7px;background:#fff;min-height:42px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .tab{--c:var(--brand);text-align:left;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:9px;padding:13px 16px;color:var(--ink);font-weight:400}
+  .tab b{display:block;font-size:30px;line-height:1.15;color:var(--c);font-variant-numeric:tabular-nums}
+  .tab span{font-weight:600}.tab small{display:block;color:var(--mute);font-size:13px}
+  .tab[aria-selected=true]{background:var(--c);border-color:var(--c);color:#fff}
+  .tab[aria-selected=true] b,.tab[aria-selected=true] small{color:#fff}
+  #tv{--c:#1f6b35}#tn{--c:#6b3fa0}#tb_{--c:#9c2f1f}
+  .note{color:var(--mute);margin:14px 0 10px}
+  .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:2px 7px;white-space:nowrap;background:#fbe4df;color:#8c2617}
+  .chip.ok{background:#dff1e3;color:#1b5c2e}
+  .wrap{background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:auto;max-height:72vh}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th{position:sticky;top:0;background:var(--soft);text-align:left;padding:10px;font-size:13px;white-space:nowrap;z-index:1}
+  td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+  .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .nm{font-weight:600}
+  .sub{display:block;font-weight:400;color:var(--mute);font-size:13px}
+  .low{display:inline-block;background:var(--warnbg);color:var(--warn);font-size:12px;border-radius:4px;padding:1px 6px;white-space:nowrap}
+  .more{display:block;margin:14px auto}
+  .empty{padding:34px;text-align:center;color:var(--mute)}
+  .foot{color:var(--mute);font-size:13px;margin-top:14px}
+  .foot button{min-height:0;padding:4px 10px;font-size:13px;margin-left:8px}
+  dialog{border:0;border-radius:11px;padding:0;width:min(880px,94vw);max-height:90vh;color:var(--ink);box-shadow:0 12px 44px #0005}
+  dialog::backdrop{background:#10202699}
+  .d{padding:20px}
+  .d h2{margin:0 0 4px;font-size:19px}.d h3{margin:18px 0 6px;font-size:15px}
+  .d p{margin:4px 0;color:var(--mute)}
+  .box{border:1px solid var(--line);border-radius:7px;max-height:210px;overflow:auto}
+  .box td{font-size:13px}.box th{font-size:12px;padding:7px 10px}
+  .box input{width:19px;height:19px}
+  .act{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  .msg{padding:11px 14px;border-radius:7px;background:var(--soft);margin-bottom:12px}
+  .msg.bad{background:#fde8e6;color:#8c1d14}
+  [hidden]{display:none!important}
+  header .ttl{flex:1;min-width:170px}
+  #emblem{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:50%;padding:4px}
+  #cm{width:64px;height:78px;object-fit:cover;background:#fff;border-radius:8px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .top h2{margin:0;font-size:19px}.top p{margin:2px 0 0;color:var(--mute);font-size:13px}
+  .pr{display:grid;grid-template-columns:210px 1fr 56px 110px auto;gap:16px;align-items:center;background:var(--card);border:1px solid #e5dde3;border-radius:8px;padding:11px 16px;margin-bottom:9px;font-variant-numeric:tabular-nums}
+  .pr .sub{font-size:12px}
+  .track{height:18px;border-radius:4px;background:#e6e9ee;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--brand)}
+  #back{margin-bottom:12px}
+  @media(max-width:760px){
+    #emblem{width:46px;height:46px}#cm{width:46px;height:56px}
+    .pr{grid-template-columns:1fr auto;gap:8px}.pr .track{grid-column:1/-1;order:3}.pr button{grid-column:1/-1;order:4}
+  }
+  @media(max-width:760px){
+    .tabs{gap:7px;grid-template-columns:1fr 1fr}.tab{padding:9px 10px}.tab b{font-size:21px}.tab span{font-size:13px}.tab small{display:none}
+    main{padding:12px 12px 40px}.bar{grid-template-columns:1fr 1fr}.bar .s,.bar .x,.bar .v{grid-column:1/-1}.bar .x button{width:100%}
+    .wrap{max-height:none;background:none;border:0}
+    #t thead{display:none}#t,#t tbody{display:block}
+    #t tr{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:9px;padding:9px 12px}
+    #t td{display:block;border:0;padding:1px 0}
+    #t td[data-l]:not(:empty)::before{content:attr(data-l) ": ";color:var(--mute)}
+  }
+  body{font-family:"Segoe UI",Roboto,"Noto Sans Tamil",Arial,sans-serif;display:flex;min-height:100vh}
+  .in{max-width:none}
+  aside{width:250px;flex:none;background:#0f2a48;color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{padding:20px;border-bottom:1px solid #ffffff1f}.brand b{display:block;font-size:18px;line-height:1.35}
+  .brand small{display:block;margin-top:8px;color:#94a9c4;font-size:12px;text-transform:uppercase}
+  .views{color:#7f93ad;font-size:12px;font-weight:700;padding:22px 24px 8px}
+  nav button{display:block;width:100%;text-align:left;background:none;color:#e2e8f0;border:0;border-left:5px solid transparent;border-radius:0;padding:15px 22px}
+  nav button[aria-current=page]{background:#ffffff1c;border-left-color:#f59e0b;color:#fff}
+  #cm{width:130px;height:160px;margin:auto auto 20px;flex:none;padding:0}
+  #emblem{display:block;margin-bottom:12px}
+  .content{flex:1;min-width:0}
+  h1{color:#0f2a48;font-weight:700}
+  #up{background:#dc2626;border-color:#dc2626;color:#fff}
+  .chip2{background:#eaf1fb;border:1px solid #cfdcf0;color:#16345c;border-radius:20px;padding:5px 13px;font-size:13px;font-weight:700}
+  main{padding:22px 26px 40px}
+  .banner{background:linear-gradient(100deg,#102a4a,#1d3a63);color:#fff;border-radius:16px;padding:24px 28px;margin-bottom:22px}
+  .banner h2{margin:0;font-size:21px}.banner p{margin:4px 0 0;color:#cbd8ea}
+  .status{background:#f0fdf4;border:1px solid #a7e8bd;border-radius:14px;padding:14px 22px;margin-bottom:20px;color:#334155}
+  .status b{display:block;color:#166534}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:18px;margin-bottom:22px}
+  .card{--c:#16345c;display:block;text-align:left;background:#fff;border:0;border-left:6px solid var(--c);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px #0f2a4814;color:#64748b}
+  .card span{display:block;font-size:13px;text-transform:uppercase;font-weight:700}
+  .card b{display:block;font-size:30px;color:var(--c);margin:6px 0;font-variant-numeric:tabular-nums}
+  .card small{font-weight:600;font-size:13px}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px}
+  .panel h3{margin:0;color:#0f2a48;font-size:18px}.panel>p{margin:2px 0 18px;color:#64748b}
+  #prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+  #prog .empty{grid-column:1/-1}
+  .ring{--c:#16345c;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 10px;text-align:center;color:#0f2a48;font-weight:400}
+  .ring svg{width:140px;height:140px;display:block;margin:0 auto 10px}
+  .ring b{display:block;font-size:16px}.ring small{display:block;color:#64748b;font-size:13px;min-height:19px}
+  .tag{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;border-radius:20px;padding:3px 11px;color:var(--c);border:1px solid var(--c)}
+  @media(max-width:760px){
+    body{display:block}aside{width:auto;height:auto;position:static}
+    .brand{padding:12px 16px}#emblem,#cm,.views{display:none}
+    nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:10px 12px;border-left-width:4px}
+    header{padding:12px}main{padding:12px 12px 40px}.cards{grid-template-columns:1fr 1fr;gap:10px}.panel{padding:14px}
+    #prog{grid-template-columns:1fr 1fr;gap:10px}.ring svg{width:110px;height:110px}
+  }
+  #emblem{width:84px;height:84px;object-fit:contain;border-radius:10px;padding:4px;background:#fff}
+  #cm{width:150px;height:150px;object-fit:contain;background:none;border-radius:10px}
+  @media(max-width:760px){
+    aside{position:relative}#emblem{display:block;width:48px;height:48px;margin-bottom:8px}
+    #cm{display:block;position:absolute;top:10px;right:12px;width:64px;height:64px;margin:0}
+    .brand{padding-right:90px}
+  }
+  #cm{width:48px;height:48px;margin:0;position:static;flex:none;border-radius:50%}
+  @media(max-width:760px){#cm{width:42px;height:42px}.brand{padding-right:16px}}
+  #emblem{border-radius:50%;object-fit:contain;background:#fff;padding:6px}
+  #cm{width:62px;height:62px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #c9a227;background:none}
+  @media(max-width:760px){#cm{width:50px;height:50px}}
+  #emblem{display:block;margin-left:auto;margin-right:auto;padding:3px;object-position:center}
+  .brand{text-align:center}
+  .urgent{border:1px solid #f3b4b4;border-left:6px solid #dc2626;margin-bottom:22px}
+  .uh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.uh h3{color:#b91c1c}.uh p{margin:3px 0 0;color:#475569}
+  .urgent .wrap{max-height:340px;margin-top:14px}.urgent th{background:#fdecec}
+  .chip.w{background:#fff3df;color:#8a4b00}.chip.g{background:#e8edf5;color:#16345c}.chip.v{background:#efe7f8;color:#56308a}
+  @media(max-width:760px){.urgent .wrap{border:1px solid var(--line);max-height:340px}.urgent td,.urgent th{padding:7px 4px;font-size:12px;overflow-wrap:anywhere;white-space:normal}.urgent .chip{padding:2px 4px;font-size:11px}#prog{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{overflow-wrap:anywhere}}
+  #hist{margin-top:22px}#hist .wrap{max-height:340px}
+  @media(max-width:760px){#hist td,#hist th{padding:7px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere}}
+  /* Login page */
+  body.out{display:grid;place-items:center;padding:16px;background:linear-gradient(125deg,#0f2a48,#1d3a63)}
+  body.out>aside,body.out>.content{display:none}
+  #login{width:min(480px,100%);background:#fff;border-radius:16px;padding:30px 30px 20px;text-align:center;box-shadow:0 16px 48px #0006}
+  .pics{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .pics img{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 2px #c9a227}
+  #login h2{margin:0;color:#0f2a48;font-size:21px}#login p{margin:3px 0 0;color:#64748b;font-size:14px}
+  #login label{text-align:left}
+  #login input{font:inherit;color:var(--ink);width:100%;margin-top:4px;padding:11px;border:1px solid #b6c4c9;border-radius:8px;min-height:46px}
+  #login button{width:100%;margin-top:14px;min-height:46px}
+  #login #lerr{color:#b91c1c;margin:12px 0 0;min-height:1.5em}
+</style>
+</head>
+<body class="out">
+<form id="login" hidden>
+  <div class="pics"><img id="lemb" alt="Tamil Nadu emblem"><div><h2>HPV Vaccination</h2><p>Tracking System</p></div><img id="lcm" alt="Chief Minister"></div>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="p" id="go">Log in</button>
+  <p id="lerr" role="alert"></p>
+</form>
+<aside>
+  <div class="brand"><img id="emblem" src="data:image/png;base64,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" alt="Tamil Nadu emblem" onerror="this.hidden=true"><b>🏥 HPV Vaccination</b><small>Tracking System</small></div>
+  <div class="views">VIEWS</div>
+  <nav>
+    <button data-nav="home">📊 Summary</button>
+    <button data-nav="p">⏳ Pending List</button>
+    <button data-nav="n">📅 Not Yet Eligible</button>
+    <button data-nav="v">✅ Vaccinated</button>
+    <button data-nav="b">⛔ Age Barred</button>
+    <button id="out">🔒 Log out</button>
+  </nav>
+</aside>
+<div class="content">
+<header><div class="in">
+  <div class="ttl"><h1>HPV Vaccination</h1><small id="today"></small></div>
+  <button id="up" disabled>Upload vaccinated Excel</button>
+  <img id="cm" src="data:image/jpeg;base64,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" alt="Chief Minister" onerror="this.hidden=true">
+  <input id="file" type="file" accept=".xlsx,.xls,.csv" hidden>
+</div></header>
+<main><div class="in">
+  <div id="msg" role="status"></div>
+  <section id="home">
+    <div class="banner"><h2>HPV Vaccination Review</h2><p>PHC-wise coverage and follow-up monitoring</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="panel urgent">
+      <div class="uh"><div><h3>⏰ Age barred in the next 15 days</h3><p id="status">Loading the list…</p></div>
+      <div class="ub"><button id="udl" disabled>Download Excel</button> <button id="updf" disabled>Download PDF</button></div></div>
+      <div class="wrap" id="uw" hidden><table id="ut"><thead><tr><th>No.</th><th>EMIS No.</th><th>Student name</th><th>School name</th><th>Days left</th></tr></thead><tbody id="ub"></tbody></table></div>
+    </div>
+    <div class="panel"><h3>PHC-wise vaccination coverage</h3><p>Vaccinated out of vaccinated and pending girls. Girls under 14 are not counted. Click a PHC to see its list.</p><div id="prog"></div></div>
+    <div class="panel" id="hist" hidden><h3>🕘 Upload and undo history</h3><p>Latest first.</p><div class="wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Excel file</th><th>What changed</th></tr></thead><tbody id="hb_"></tbody></table></div></div>
+  </section>
+  <div id="list" hidden>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tp" data-t="p"><b>–</b><span>Pending</span><small>Age 14, vaccinate now</small></button>
+    <button class="tab" role="tab" id="tn" data-t="n"><b>–</b><span>Not yet eligible</span><small>Under 14, wait for 14th birthday</small></button>
+    <button class="tab" role="tab" id="tv" data-t="v"><b>–</b><span>Vaccinated</span><small>With vaccination date</small></button>
+    <button class="tab" role="tab" id="tb_" data-t="b"><b>–</b><span>Age barred</span><small>Turned 15, not vaccinated</small></button>
+  </div>
+  <div class="bar">
+    <label>Block<select id="block"></select></label>
+    <label>PHC<select id="phc"></select></label>
+    <label class="v" id="dw" hidden>Vaccinated on<input id="on" type="date"></label>
+    <label class="s">Search<input id="q" type="search" placeholder="Name, EMIS ID or school"></label>
+    <div class="x"><button id="dl" disabled>Download Excel</button> <button id="pdf" disabled>Download PDF</button></div>
+  </div>
+  <p class="note" id="note">Loading the list…</p>
+  <div class="wrap"><table id="t"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <button id="more" class="more" hidden>Show more</button>
+  </div>
+  <div class="foot" id="foot"></div>
+</div></main>
+</div>
+<dialog id="dlg"><div class="d" id="dbody"></div></dialog>
+
+<script>
+// Address of the Apps Script web app (Deploy > Manage deployments > Web app URL).
+var API_URL='https://script.google.com/macros/s/AKfycbwOPCj-zYLRSPbjkohgHSzJ-asXTixmUegF2pOtNk4lioE0liDM0ZyNO_BsOnTnBcre/exec';
+// Outside Apps Script (on GitHub Pages) the same requests are sent to that address.
+if(!(window.google&&google.script&&google.script.run)){
+  window.google={script:{get run(){
+    var ok=function(){},no=function(){},o={withSuccessHandler:function(f){ok=f;return o},withFailureHandler:function(f){no=f;return o}};
+    ['login','logout','getPending','getVaccinated','saveVaccinated','undoLastUpload'].forEach(function(fn){
+      o[fn]=function(){
+        fetch(API_URL,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:[].slice.call(arguments)})})
+          .then(function(r){return r.text()})
+          .then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('Apps Script did not answer. Deploy the new Code.gs as a New version, with access set to Anyone')}return j})
+          .then(function(j){if(j.ok)ok(j.result);else no(new Error(j.error))},function(e){no(e instanceof TypeError?new Error('No connection to Google. Check the internet'):e)});
+      };
+    });
+    return o;
+  }}};
+}
+/*MATCH-START*/
+// Row layout: 0 S.No,1 Block,2 PHC,3 Low performance,4 School,5 School type,6 Class,7 Name,8 EMIS,9 Medium,10 DOB (yyyy-mm-dd)
+function pad(n){return (n<10?'0':'')+n}
+function isoDate(v){
+  if(v===null||v===undefined||v==='')return '';
+  if(typeof v==='number'){ // Excel date number
+    if(v<20000||v>80000)return '';
+    var d=new Date(Math.round((Math.floor(v)-25569)*864e5));
+    return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+  }
+  var s=String(v).trim(),m,y,mo,da;
+  if(/^\d{5}(\.\d+)?$/.test(s))return isoDate(+s);
+  if((m=s.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})/))){y=+m[1];mo=+m[2];da=+m[3]}
+  else if((m=s.match(/^(\d{1,2})\s*[.\/\\\-, ]+\s*(\d{1,2})\s*[.\/\\\-, ]+\s*(\d{4}|\d{2})/))){da=+m[1];mo=+m[2];y=+m[3];if(y<100)y+=2000}
+  else if((m=s.match(/^(\d{1,2})[\s\-\/.]*([A-Za-z]{3})[A-Za-z]*[\s\-\/.,]*(\d{4}|\d{2})/))){
+    mo='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3+1;da=+m[1];y=+m[3];if(y<100)y+=2000}
+  else return '';
+  if(mo>12&&da<=12){var t=mo;mo=da;da=t} // 12/23/2026 typed month first
+  if(mo<1||mo>12||mo%1||da<1||da>31)return '';
+  return y+'-'+pad(mo)+'-'+pad(da);
+}
+function emisKey(v){var s=String(v===null||v===undefined?'':v).trim().replace(/\.0+$/,'').replace(/\D/g,'');return s.length>=8?s:''}
+function words(s){return String(s||'').toUpperCase().split(/[^A-Z]+/).filter(Boolean)}
+function letters(s){return words(s).join('').split('').sort().join('')}
+function blockKey(s){
+  var k=String(s||'').toLowerCase().replace(/phc|[^a-z]/g,'');
+  if(!k)return '';
+  var urban=/urban/.test(k)?'u':'';
+  if(/^(pallipal|palliapal|pall?ipal)/.test(k))return 'pallipalayam';
+  if(/^pud/.test(k))return 'puduchatram';
+  if(/^erum/.test(k))return 'erumapatti';
+  if(/^kolli/.test(k))return 'kollihills';
+  if(/^mall?asam/.test(k))return 'mallasamudram';
+  if(/^(namak|er[a]?napur)/.test(k))return 'namakkal';
+  if(/^(thiru|tiru)ch|^eraya/.test(k))return 'tiruchengode';
+  if(/^(rasi|pil+anal)/.test(k))return 'rasipuram';
+  if(/^kabil/.test(k))return 'kabilarmalai';
+  if(/^param/.test(k))return 'paramathi';
+  if(/^namagiri/.test(k))return 'namagiripet';
+  return k;
+}
+function lev(a,b){
+  var p=[],i,j,c,t;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){c=p[0];p[0]=i;for(j=1;j<=b.length;j++){t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,c+(a[i-1]===b[j-1]?0:1));c=t}}
+  return p[b.length];
+}
+function longWord(s){return words(s).sort(function(a,b){return b.length-a.length})[0]||''}
+function initials(s){var l=longWord(s);return words(s).filter(function(w){return w!==l&&w.length<=2}).join('').split('').sort().join('')}
+function similar(a,b){
+  var x=longWord(a),y=longWord(b);
+  if(x.length<3||y.length<3)return false;
+  var L=Math.min(x.length,y.length);
+  if(lev(x,y)>(L>=8?2:L>=5?1:0)&&lev(words(a).join(''),words(b).join(''))>1)return false;
+  var i=initials(a),j=initials(b);
+  return !i||!j||i===j||i.indexOf(j)>=0||j.indexOf(i)>=0;
+}
+function headKey(h){return String(h===null||h===undefined?'':h).toLowerCase().replace(/[^a-z]/g,'')}
+function findCols(row){
+  var c={};
+  row.forEach(function(h,i){
+    var k=headKey(h);if(!k)return;
+    function set(n){if(c[n]===undefined)c[n]=i}
+    if(/emis/.test(k))set('emis');
+    else if(/birth|^dob/.test(k))set('dob');
+    else if(/school/.test(k))set(/type/.test(k)?'stype':'school');
+    else if(/lowperf/.test(k))set('low');
+    else if(/^(class|std|standard)$/.test(k))set('cls');
+    else if(/^medium/.test(k))set('med');
+    else if(/^sno$|^slno$/.test(k))set('sno');
+    else if(/phc/.test(k)&&!/block|vaccin/.test(k))set('phc')
+    else if(/block/.test(k))set('block');
+    else if(/phc|father|mother|parent|guardian/.test(k)){}
+    else if(/(student|girl|child|beneficiary).*name|^names?$|nameof(the)?(student|girl|child|beneficiary)|^(student|beneficiary)$/.test(k))set('name');
+    else if(/vaccinat/.test(k)&&/date|dt$/.test(k)||/^dateofvacc/.test(k))set('vdate');
+    else if(/^vaccinated(yesno|yn|status)?$|^(vaccination)?status$/.test(k))set('status');
+  });
+  return c;
+}
+// Reads one sheet (array of rows). Returns null when it has no usable headings.
+function readUpload(grid){
+  var c=null,h=-1,i;
+  for(i=0;i<Math.min(grid.length,20);i++){
+    c=findCols(grid[i]||[]);
+    if(c.emis!==undefined||(c.name!==undefined&&c.dob!==undefined)){h=i;break}
+  }
+  if(h<0)return null;
+  var body=grid.slice(h+1),get=function(r,k){return c[k]===undefined?'':(r[c[k]]===null||r[c[k]]===undefined?'':r[c[k]])};
+  var hasStatus=c.status!==undefined&&body.some(function(r){return String(get(r,'status')).trim()!==''});
+  var out=[],skipped=0,others=[];
+  body.forEach(function(r){
+    var o={name:String(get(r,'name')).trim(),emis:emisKey(get(r,'emis')),dob:isoDate(get(r,'dob')),block:String(get(r,'block')).trim(),school:tidy(get(r,'school')),phc:tidy(get(r,'phc')),stype:schoolType(get(r,'stype')),cls:get(r,'cls'),med:medium(get(r,'med')),low:get(r,'low')?'Low Performance':'',sno:get(r,'sno')};
+    o.vdate=vaccDate(get(r,'vdate'),o.dob);
+    if(!o.name&&!o.emis)return;
+    var s=String(get(r,'status')).trim();
+    if(hasStatus&&!(/^(y|vaccinated|done)/i.test(s)||(!s&&isoDate(get(r,'vdate'))))){skipped++;others.push(o);return}
+    out.push(o);
+  });
+  return {rows:out,skipped:skipped,others:others};
+}
+// sure: remove. check: a person must decide. none: not on the pending list.
+function matchUpload(list,up){
+  var byE={},byD={},byN={},sure={},check=[],none=[];
+  function push(o,k,r){if(k)(o[k]=o[k]||[]).push(r)}
+  list.forEach(function(r){push(byE,emisKey(r[8]),r);push(byD,r[10],r);push(byN,letters(r[7]),r)});
+  var later=[];
+  up.forEach(function(u){
+    if(u.emis&&byE[u.emis]){byE[u.emis].forEach(function(r){sure[r[0]]={up:u,row:r}});return}
+    var L=letters(u.name);
+    // An EMIS number that is not on the list is a different girl, unless the list has no number for her.
+    var open=function(r){return !u.emis||!emisKey(r[8])};
+    if(u.dob){
+      var same=(byD[u.dob]||[]).filter(open);
+      var exact=same.filter(function(r){return L&&letters(r[7])===L});
+      var b=blockKey(u.block),here=exact.filter(function(r){return b&&blockKey(r[1]).indexOf(b)===0});
+      if(here.length===1){sure[here[0][0]]={up:u,row:here[0]};return}
+      later.push([u,exact.length?exact:same.filter(function(r){return similar(u.name,r[7])})]);
+    }else later.push([u,(L&&byN[L]||[]).filter(open)]);
+  });
+  later.forEach(function(p){
+    var c=p[1].filter(function(r){return !sure[r[0]]});
+    if(c.length)check.push({up:p[0],rows:c.slice(0,8)});else none.push(p[0]);
+  });
+  return {sure:Object.keys(sure).map(function(k){return sure[k]}),check:check,none:none};
+}
+
+function tidy(s){return String(s===null||s===undefined?'':s).replace(/\s+/g,' ').trim()}
+function schoolType(s){
+  var k=tidy(s).toLowerCase().replace(/[^a-z]/g,'');
+  if(!k)return '';
+  if(/^fullya/.test(k))return 'Fully Aided';if(/^partial/.test(k))return 'Partially Aided';
+  if(k==='unaided')return 'Un-aided';if(k==='private')return 'Private';
+  if(/aided/.test(k))return 'Govt Aided';if(/^gov/.test(k))return 'Government';
+  return tidy(s);
+}
+function medium(s){var k=tidy(s).toLowerCase();return /^tamil/.test(k)?'Tamil':/^english/.test(k)?'English':tidy(s)}
+function todayIso(){var t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+// A usable date comes back as yyyy-mm-dd. Anything else keeps what was typed, so it can be corrected.
+function vaccDate(v,dob){
+  var d=isoDate(v),raw=tidy(v);
+  if(!raw||/^[#\-. ]+$/.test(raw))return '';
+  if(d&&d<=todayIso()&&d>=(dob&&dob<'2017'?(+dob.slice(0,4)+9)+dob.slice(4):'2018-01-01'))return d;
+  return d?dmyText(d)+' ?':raw+' ?';
+}
+function dmyText(d){return d.slice(8)+'-'+d.slice(5,7)+'-'+d.slice(0,4)}
+var PHCS=[["manick","Manickampalayam"],["elachi","Elachipalayam"],["periyamana","Periyamanali"],["thimma","Thimmaravuthampatty"],["alanga","Alanganatham"],["erumap","Erumapatty"],["pavith","Pavithiram"],["seventh","Seventhipatty"],["thojed","Tho. Jedarpalayam"],["jedar","Jedarpalayam"],["kabil","Kabilarmalai"],["vengar","Vengarai"],["pilikk","Pilikkalpalayam"],["solak","Solakkadu"],["thenur","Thenurpatti"],["powerk","Powerkadu"],["palamed","Palamedu"],["ramapur","Ramapuram"],["vaiyap","Vaiyappamalai"],["mallas","Mallasamudram"],["alampat","Alampatty"],["mohanur","Mohanur"],["palapat","Palapatty"],["valaya","Valayapatty"],["mulluk","Mullukuruchi"],["mangala","Mangalapuram"],["namagiri","Namagiripet"],["erna","Ernapuram"],["konur","Konur"],["thindam","Thindamangalam"],["mudhal","Mudalaipatty UPHC"],["mudal","Mudalaipatty UPHC"],["namakkal","Namakkal UPHC"],["periyapat","Periyapatty UPHC"],["eland","Elanthakuttai"],["elant","Elanthakuttai"],["kadach","Kadachanallur"],["kallankat","Kallankattuvalasu"],["kallankad","Kallankattuvalasu"],["kokkar","Kokkarayanpettai"],["komar","Komarapalayam UPHC"],["marakk","Marakkalkadu UPHC"],["padav","Padaveedu"],["pallak","Pallakkapalayam"],["pallip","Pallipalayam UPHC"],["kooda","Koodachery"],["nallur","Nallur"],["paramath","Paramathi"],["elur","Elur"],["puduch","Puduchatram"],["thirumal","Thirumalaipatty"],["vinait","Vinaitheerthapuram"],["pillanal","Pillanallur"],["rasip","Rasipuram UPHC"],["singal","Singalanthapuram"],["singlan","Singalanthapuram"],["vadug","Vadugam"],["beluk","Belukurichi"],["bommas","Bommasamudram"],["kalappan","Kalappanaickenpatti"],["chithal","Chithalandur"],["eraya","Erayamangalam"],["thaneer","Thaneerpandalpalayam"],["thanne","Thaneerpandalpalayam"],["seethar","Seetharampalayam UPHC"],["tiruch","Tiruchengode UPHC"],["athan","Athanur"],["kallank","Kallankulam"],["osowd","O. Sowdhapuram"]];
+function phcName(s){
+  var k=tidy(s).toLowerCase().replace(/[^a-z]/g,'');
+  if(/^vt?pura/.test(k))return 'Vinaitheerthapuram';
+  if(/^(pil+anal)/.test(k))return 'Pillanallur';
+  if(/^valaya/.test(k))return 'Valayapatty';
+  for(var i=0;i<PHCS.length;i++)if(k.indexOf(PHCS[i][0])===0)return PHCS[i][1];
+  return tidy(s);
+}
+var BLOCKS={pallipalayam:'Pallipalayam',puduchatram:'Puduchatram',erumapatti:'Erumapatti',kollihills:'Kollihills',mallasamudram:'Mallasamudram',namakkal:'Namakkal',tiruchengode:'Tiruchengode',rasipuram:'Rasipuram',kabilarmalai:'Kabilarmalai',paramathi:'Paramathi',namagiripet:'Namagiripet',mohanur:'Mohanur',sendamangalam:'Sendamangalam',vennandur:'Vennandur',elachipalayam:'Elachipalayam'};
+function blockName(s){var k=blockKey(s),b=BLOCKS[k.replace(/urban$/,'')];return b?b+(/urban/i.test(s)?' Urban':''):tidy(s)}
+function nameKey(name,dob,block){return letters(name)+'|'+dob+'|'+blockKey(block)}
+function upKey(u){return u.emis||nameKey(u.name,u.dob,u.block)}
+// Vaccinated row: the same 11 columns as the pending list, then 11 vaccinated date, 12 key
+function knownKeys(vacc){
+  var o={};
+  vacc.forEach(function(r){var n=nameKey(r[7],r[10],r[1]),e=emisKey(r[8]);o[r[12]]=1;if(e){o[e]=1;o['n'+n]=1}else o['x'+n]=1});
+  return o;
+}
+function isKnown(o,u){var n=nameKey(u.name,u.dob,u.block);return !!(o[upKey(u)]||(u.emis?o['x'+n]:o['n'+n]||o['x'+n]))}
+// Rows not marked vaccinated: which students are on none of our lists?
+// add: new, has an EMIS number. noEmis: looks new, but has no number to identify her.
+function findNew(others,list,known){
+  var byE={},byN={},seen={},add=[],noEmis=[];
+  function sch(s){return letters(s)}
+  list.forEach(function(r){var e=emisKey(r[8]),n=letters(r[7])+'|'+r[10];if(e)byE[e]=1;(byN[n]=byN[n]||[]).push(r)});
+  others.forEach(function(u){
+    if(u.emis&&(byE[u.emis]||known[u.emis]))return;
+    var same=byN[letters(u.name)+'|'+u.dob]||[];
+    // Same name and birth date: she is on the list already when one side has no number, or the school is the same.
+    if(u.dob&&same.some(function(r){return !u.emis||!emisKey(r[8])||sch(r[4])===sch(u.school)}))return;
+    if(isKnown(known,u))return;
+    var k=upKey(u);if(seen[k])return;seen[k]=1;
+    if(u.emis&&u.name)add.push(u);else noEmis.push(u);
+  });
+  return {add:add,noEmis:noEmis};
+}
+function toRow(u,r){
+  var a=r?r.slice(0,11):[u.sno,blockName(u.block),phcName(u.phc),u.low,u.school,u.stype,u.cls,tidy(u.name),u.emis,u.med,u.dob];
+  a[11]=u.vdate;a[12]=upKey(u);return a;
+}
+// AGE_LIMIT: a girl is age barred from the day she turns this age.
+var AGE_LIMIT=15;
+function turns(dob){return /^\d{4}-/.test(dob)?(+dob.slice(0,4)+AGE_LIMIT)+dob.slice(4):''}
+function barred(dob){var t=turns(dob);return !!t&&t<=todayIso()}
+// START_AGE: a girl becomes eligible on the day she completes this age.
+var START_AGE=14;
+function starts(dob){return /^\d{4}-/.test(dob)?(+dob.slice(0,4)+START_AGE)+dob.slice(4):''}
+function early(dob){var t=starts(dob);return !!t&&t>todayIso()}
+function daysTo(d){
+  if(!d)return '';
+  function u(x){return Date.UTC(+x.slice(0,4),x.slice(5,7)-1,+x.slice(8,10))}
+  return Math.round((u(d)-u(todayIso()))/864e5);
+}
+function daysText(n){return n===''?'–':n+(n===1?' day':' days')}
+/*MATCH-END*/
+
+var URGENT=[],DATA=[],VACC=[],LISTS={p:[],n:[],v:[],b:[]},TAB='p',VIEW=[],shown=0,STEP=200,META={};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dmy(s){return /^\d{4}-\d\d-\d\d$/.test(s)?dmyText(s):String(s||'')}
+function num(n){return Number(n).toLocaleString('en-IN')}
+function girls(n){return num(n)+(n===1?' girl':' girls')}
+function age(s,at){
+  if(!/^\d{4}-\d\d-\d\d$/.test(s))return '';
+  var t=at||todayIso(),k=(t.slice(0,4)-s.slice(0,4))*12+(t.slice(5,7)-s.slice(5,7))-(t.slice(8)<s.slice(8)?1:0);
+  return Math.floor(k/12)+' y '+k%12+' m';
+}
+function say(t,bad){$('msg').innerHTML=t?'<div class="msg'+(bad?' bad':'')+'">'+esc(t)+'</div>':''}
+// Login
+[['lemb','emblem'],['lcm','cm']].forEach(function(x){$(x[0]).src=$(x[1]).src});
+var TOKEN='';
+try{TOKEN=sessionStorage.getItem('hpv')||''}catch(e){}
+function keep(t){TOKEN=t;try{t?sessionStorage.setItem('hpv',t):sessionStorage.removeItem('hpv')}catch(e){}}
+function showLogin(m){
+  keep('');URGENT=[];DATA=[];VACC=[];VIEW=[];LISTS={p:[],n:[],v:[],b:[]};META={};
+  ['tb','ub','hb_','prog','cards','foot','dbody','msg','block','phc'].forEach(function(i){$(i).innerHTML=''});
+  document.querySelectorAll('.tab b').forEach(function(e){e.textContent='–'});
+  if($('dlg').open)$('dlg').close();
+  document.body.className='out';$('login').hidden=false;$('lerr').textContent=m||'';$('pw').value='';$('pw').focus();
+}
+function start(){$('login').hidden=true;document.body.className='';$('up').disabled=true;$('status').textContent=$('note').textContent='Loading the list…';goHome();load()}
+$('login').onsubmit=function(e){
+  e.preventDefault();var b=$('go');b.disabled=true;b.textContent='Checking…';$('lerr').textContent='';
+  function end(m){b.disabled=false;b.textContent='Log in';$('lerr').textContent=m||''}
+  google.script.run.withSuccessHandler(function(j){
+    var r=JSON.parse(j);
+    if(r.ok){end();$('pw').value='';keep(r.token);say('');start()}
+    else{end(r.locked?'Too many wrong passwords. Please try again after 15 minutes.':'Wrong password.');$('pw').select()}
+  }).withFailureHandler(function(x){end('Login did not work: '+(x&&x.message||x))}).login($('pw').value);
+};
+$('out').onclick=function(){google.script.run.logout(TOKEN);showLogin('You are logged out.')};
+function call(fn,args,ok,fail){
+  args=[TOKEN].concat(args||[]);
+  var mine=TOKEN,r=google.script.run.withSuccessHandler(function(x){if(mine===TOKEN)ok(x)}).withFailureHandler(function(e){
+    if(mine!==TOKEN)return;
+    if(/LOGIN_NEEDED/.test(e&&e.message||e)){showLogin('Please log in again.');return}
+    (fail||function(){})();say('This did not work: '+(e&&e.message||e)+'. Please try again.',true)});
+  r[fn].apply(r,args);
+}
+function byDob(a,b){return a[10]<b[10]?-1:a[10]>b[10]?1:String(a[7]).localeCompare(String(b[7]))}
+function good(d){return /^\d{4}-\d\d-\d\d$/.test(d)}
+function load(done){
+  var bad=function(){$('note').textContent=$('status').textContent='The list could not be loaded.'};
+  call('getPending',[],function(j){
+    var p=JSON.parse(j);
+    call('getVaccinated',[],function(k){
+      var v=JSON.parse(k);META=v;
+      p.rows.concat(v.rows).forEach(function(r){r[2]=phcName(r[2])}); // one spelling for each PHC
+      DATA=p.rows.sort(byDob);
+      VACC=v.rows.sort(function(a,b){var x=good(a[11])?a[11]:'',y=good(b[11])?b[11]:'';return x>y?-1:x<y?1:byDob(a,b)});
+      LISTS={p:DATA.filter(function(r){return !barred(r[10])&&!early(r[10])}),n:DATA.filter(function(r){return early(r[10])}),b:DATA.filter(function(r){return barred(r[10])}),v:VACC};
+      $('up').disabled=false;fill();draw();progress();foot();if(done)done();
+    },bad);
+  },bad);
+}
+// Vaccinated share = vaccinated / (vaccinated + pending). Age barred girls are not counted.
+function level(pc){return pc>=60?['#15803d','Good (60%+)']:pc>=40?['#d97706','On-Track (40-59%)']:['#dc2626','Needs Support (<40%)']}
+function progress(){
+  var m={};
+  function add(rows,f){rows.forEach(function(r){var k=r[2]||'(blank)',x=m[k]=m[k]||{k:k,p:0,v:0,blocks:{}};x[f]++;if(r[1])x.blocks[r[1]]=1})}
+  add(LISTS.p,'p');add(LISTS.v,'v');
+  var v=LISTS.v.length,p=LISTS.p.length,b=LISTS.b.length,e=LISTS.n.length,pc=v+p?Math.floor(100*v/(v+p)):0;
+  URGENT=LISTS.p.filter(function(r){var d=daysTo(turns(r[10]));return d!==''&&d<=15}); // already oldest first
+  $('status').textContent=URGENT.length?girls(URGENT.length)+' will turn 15 and become age barred. Vaccinate them first.':'No pending girl becomes age barred in the next 15 days.';
+  $('uw').hidden=!URGENT.length;$('udl').disabled=$('updf').disabled=!URGENT.length;
+  $('ub').innerHTML=URGENT.map(function(r,i){return '<tr><td class="n">'+(i+1)+'</td><td class="n">'+esc(r[8]||'–')+'</td><td class="nm">'+esc(r[7])+'</td><td>'+esc(r[4])+'</td><td class="n"><span class="chip">'+daysText(daysTo(turns(r[10])))+'</span></td></tr>'}).join('');
+  function card(c,go,l,n,t){return '<button class="card" style="--c:'+c+'" data-go="'+go+'"><span>'+l+'</span><b>'+n+'</b><small>'+t+'</small></button>'}
+  $('cards').innerHTML=card('#16345c','p','Total girls',num(v+p+b+e),'All four lists')+card('#15803d','v','Vaccinated',num(v),'With upload records')+card('#d97706','v','Coverage %',pc+'%',num(v)+' of '+num(v+p))+card('#1d4ed8','p','Pending',num(p),'Age 14, vaccinate now')+card('#6b3fa0','n','Not yet eligible',num(e),'Under 14')+card('#dc2626','b','Age barred',num(b),'Turned 15, not vaccinated');
+  $('cards').querySelectorAll('button').forEach(function(e){e.onclick=function(){openList('',e.dataset.go)}});
+  var all=Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.v/(b.v+b.p)-a.v/(a.v+a.p)||a.p-b.p||a.k.localeCompare(b.k)});
+  $('prog').innerHTML=all.length?all.map(function(x){
+    var q=Math.floor(100*x.v/(x.v+x.p)),l=level(q);
+    return '<button class="ring" style="--c:'+l[0]+'" data-phc="'+esc(x.k)+'"><svg viewBox="0 0 120 120" role="img" aria-label="'+q+'% vaccinated"><circle cx="60" cy="60" r="50" fill="none" stroke="#eef2f7" stroke-width="11"/>'+(q?'<circle cx="60" cy="60" r="50" fill="none" stroke="'+l[0]+'" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="'+q+' 100" transform="rotate(-90 60 60)"/>':'')+'<text x="60" y="62" text-anchor="middle" font-size="24" font-weight="700" fill="'+l[0]+'">'+q+'%</text><text x="60" y="80" text-anchor="middle" font-size="12" font-weight="600" fill="#64748b">'+x.v+'/'+(x.v+x.p)+'</text></svg><b>'+esc(x.k)+'</b><small>'+esc(Object.keys(x.blocks).sort().join(', '))+'</small></button>'}).join(''):'<div class="empty">No pending or vaccinated girls yet.</div>';
+  $('prog').querySelectorAll('button').forEach(function(e){e.onclick=function(){openList(e.dataset.phc,'p')}});
+}
+function drawHistory(){
+  var H=META.history||[];$('hist').hidden=!H.length;
+  $('hb_').innerHTML=H.map(function(x){
+    var un=x.action==='Undo',t=un?[x.off?girls(x.off)+' returned to the lists':'',x.vacc?num(x.vacc)+' removed from Vaccinated':'',x.fresh?num(x.fresh)+' new students removed':'']:[x.off?girls(x.off)+' taken off the lists':'',x.vacc?num(x.vacc)+' added to Vaccinated':'',x.fresh?num(x.fresh)+' new students added':''];
+    return '<tr><td class="n">'+esc(x.when)+'</td><td><span class="chip '+(un?'':'ok')+'">'+(un?'Undo':'Upload')+'</span></td><td>'+esc(x.file)+(un&&x.of?'<span class="sub">Uploaded '+esc(x.of)+'</span>':'')+'</td><td>'+esc(t.filter(Boolean).join(', '))+'</td></tr>'}).join('');
+}
+function mark(){
+  var at=$('list').hidden?'home':TAB;
+  document.querySelectorAll('[data-nav]').forEach(function(e){if(e.dataset.nav===at)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current')});
+}
+function openList(phc,tab){
+  TAB=tab||'p';$('home').hidden=true;$('list').hidden=false;
+  $('block').value='';$('phc').value='';$('q').value='';$('on').value='';fill();$('phc').value=phc;draw();scrollTo(0,0);
+}
+function goHome(){$('list').hidden=true;$('home').hidden=false;mark();scrollTo(0,0)}
+function options(sel,col,rows,all){
+  var old=sel.value,c={};rows.forEach(function(r){var k=r[col]||'(blank)';c[k]=(c[k]||0)+1});
+  if(old&&!c[old])c[old]=0; // keep the choice when switching lists
+  sel.innerHTML='<option value="">'+all+' ('+num(rows.length)+')</option>'+Object.keys(c).sort().map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+num(c[k])+')</option>'}).join('');
+  sel.value=old;
+}
+function inBlock(r){var b=$('block').value;return !b||(r[1]||'(blank)')===b}
+function inPlace(r){var p=$('phc').value;return inBlock(r)&&(!p||(r[2]||'(blank)')===p)}
+function fill(){options($('block'),1,LISTS[TAB],'All blocks');options($('phc'),2,LISTS[TAB].filter(inBlock),'All PHCs')}
+var NOTE={p:'Fewest days left first. These girls are 14 and must be vaccinated before they turn 15.',n:'These girls are under 14. They move to the Pending list by themselves on their 14th birthday.',v:'Latest vaccination first.',b:'These girls have turned 15 and were not vaccinated. Girls move here by themselves on their 15th birthday.'};
+var HEAD={
+  p:['No.','Student name','Days left','Date of birth','Turns 15 on','Class','School','Block','PHC'],
+  n:['No.','Student name','Days to eligible','Date of birth','Eligible from','Class','School','Block','PHC'],
+  v:['No.','Student name','Vaccinated on','Date of birth','Class','School','Block','PHC'],
+  b:['No.','Student name','Status','Date of birth','Age','Turned 15 on','Class','School','Block','PHC']
+};
+function draw(){
+  var q=$('q').value.trim().toLowerCase(),on=TAB==='v'?$('on').value:'';
+  ['p','n','v','b'].forEach(function(t){
+    var el=document.querySelector('[data-t='+t+']');el.setAttribute('aria-selected',t===TAB);el.querySelector('b').textContent=num(LISTS[t].filter(inPlace).length);
+  });
+  VIEW=LISTS[TAB].filter(function(r){return inPlace(r)&&(!on||r[11]===on)&&(!q||(r[7]+' '+r[8]+' '+r[4]).toLowerCase().indexOf(q)>=0)});
+  $('dw').hidden=TAB!=='v';
+  $('note').textContent=(q||on?girls(VIEW.length)+' found. ':'')+NOTE[TAB];
+  $('th').innerHTML='<tr>'+HEAD[TAB].map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>';
+  $('dl').disabled=$('pdf').disabled=!VIEW.length;shown=0;$('tb').innerHTML='';
+  if(!VIEW.length)$('tb').innerHTML='<tr><td colspan="10" class="empty">'+(TAB==='v'&&!VACC.length?'No vaccinated names saved yet. Click "Upload vaccinated Excel" and choose your full HPV Excel to fill this list.':'No girls match this selection.')+'</td></tr>';
+  more();mark();
+}
+function vtext(d){return good(d)?'<span class="chip ok">'+dmy(d)+'</span>':d?'<span class="chip">Check: '+esc(String(d).replace(/ \?$/,''))+'</span>':'<span class="sub">Not given</span>'}
+function more(){
+  function c(l,v,k){return '<td data-l="'+l+'"'+(k?' class="'+k+'"':'')+'>'+v+'</td>'}
+  var h=VIEW.slice(shown,shown+STEP).map(function(r,i){
+    var o=c('No.',shown+i+1,'n')+'<td class="nm">'+esc(r[7])+(r[8]?'<span class="sub n">EMIS '+esc(r[8])+'</span>':'')+'</td>',d=c('Date of birth',esc(dmy(r[10])),'n'),a=c('Age',age(r[10]),'n');
+    if(TAB==='p'){var k=daysTo(turns(r[10]));o+=c('Days left','<span class="chip '+(k===''||k>30?'g':k>15?'w':'')+'">'+daysText(k)+'</span>','n')+d+c('Turns 15 on',dmy(turns(r[10])),'n')}
+    if(TAB==='n')o+=c('Days to eligible','<span class="chip v">'+daysText(daysTo(starts(r[10])))+'</span>','n')+d+c('Eligible from',dmy(starts(r[10])),'n');
+    if(TAB==='v')o+=c('Vaccinated on',vtext(r[11]),'n')+d;
+    if(TAB==='b')o+=c('Status','<span class="chip">Age barred</span>')+d+a+c('Turned 15 on',dmy(turns(r[10])),'n');
+    return '<tr>'+o+c('Class',esc(r[6]),'n')+c('School',esc(r[4]))+c('Block',esc(r[1]))+c('PHC',esc(r[2]))+'</tr>';
+  }).join('');
+  $('tb').insertAdjacentHTML('beforeend',h);shown=Math.min(shown+STEP,VIEW.length);
+  $('more').hidden=shown>=VIEW.length;$('more').textContent='Show more ('+num(VIEW.length-shown)+' left)';
+}
+function foot(){
+  drawHistory();
+  var z=(META.history||[]).filter(function(x){return x.action==='Undo'})[0];
+  $('foot').innerHTML=(META.last?'Last upload: '+esc(META.last.file)+', '+esc(META.last.when)+'.<button id="undo">Undo last upload</button>':'')+(z?'<div style="margin-top:8px">Last undo: '+esc(z.file)+', undone on '+esc(z.when)+'.</div>':'');
+  if($('undo'))$('undo').onclick=askUndo;
+}
+function dialog(html){$('dbody').innerHTML=html;if(!$('dlg').open)$('dlg').showModal();var c=$('no');if(c)c.onclick=function(){$('dlg').close()}}
+function askUndo(){
+  dialog('<h2>Undo the last upload?</h2><p>Names added from '+esc(META.last.file)+' will leave the Vaccinated list, girls it removed will return to their lists, and new students it added will be removed. The undo is saved in the history.</p><div class="act"><button id="no">Cancel</button><button class="p" id="yes">Undo upload</button></div>');
+  $('yes').onclick=function(){this.disabled=true;this.textContent='Working…';
+    call('undoLastUpload',[],function(j){var n=JSON.parse(j);load(function(){$('dlg').close();say('Upload undone: '+n.file+'. '+girls(n.back)+' returned to the lists, '+num(n.vacc)+' removed from Vaccinated, '+num(n.fresh)+' new students removed.')})},function(){$('dlg').close()})};
+}
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){TAB=b.dataset.t;fill();draw()}});
+document.querySelectorAll('[data-nav]').forEach(function(e){e.onclick=function(){if(e.dataset.nav==='home')goHome();else openList('',e.dataset.nav)}});
+$('today').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+mark();
+$('block').onchange=function(){$('phc').value='';fill();draw()};
+$('phc').onchange=draw;$('q').oninput=draw;$('on').onchange=draw;$('more').onclick=more;
+function listData(){
+  var ex={p:['Turns 15 on','Days left'],n:['Eligible from','Days to eligible'],v:['Vaccinated on'],b:['Age','Turned 15 on','Status']}[TAB];
+  var a=[['No.','Block','PHC','School','Class','Student name','EMIS ID','Date of birth'].concat(ex)];
+  VIEW.forEach(function(r,i){
+    var e=TAB==='v'?[dmy(r[11])]:TAB==='p'?[dmy(turns(r[10])),daysTo(turns(r[10]))]:TAB==='n'?[dmy(starts(r[10])),daysTo(starts(r[10]))]:[age(r[10]),dmy(turns(r[10]))].concat(TAB==='b'?['Age barred']:[]);
+    a.push([i+1,r[1],r[2],r[4],r[6],r[7],String(r[8]),dmy(r[10])].concat(e))});
+  var t={p:'Pending',n:'Not yet eligible',v:'Vaccinated',b:'Age barred'}[TAB],place=$('phc').value||$('block').value||'all blocks';
+  return {rows:a,type:t,place:place,widths:[6,20,24,50,7,26,14,13,14,14,12],cols:{0:{cellWidth:11},3:{cellWidth:62},5:{cellWidth:44}},file:('HPV '+t+' '+place).replace(/[^A-Za-z0-9 ._-]/g,'')};
+}
+function urgentData(){
+  var a=[['No.','EMIS No.','Student name','School name','Turns 15 on','Days left']];
+  URGENT.forEach(function(r,i){a.push([i+1,String(r[8]),r[7],r[4],dmy(turns(r[10])),daysTo(turns(r[10]))])});
+  return {rows:a,type:'Age barred in 15 days',place:'All blocks',widths:[6,14,28,60,14,10],cols:{0:{cellWidth:11}},file:'HPV age barred in next 15 days'};
+}
+$('dl').onclick=function(){saveExcel(listData())};$('pdf').onclick=function(){savePdf(listData())};
+$('udl').onclick=function(){saveExcel(urgentData())};$('updf').onclick=function(){savePdf(urgentData())};
+function saveExcel(d){
+  var w=XLSX.utils.book_new(),s=XLSX.utils.aoa_to_sheet(d.rows);
+  s['!cols']=d.widths.map(function(x){return {wch:x}});
+  XLSX.utils.book_append_sheet(w,s,d.type);
+  XLSX.writeFile(w,d.file+'.xlsx');
+}
+function savePdf(d){
+  if(!window.jspdf){say('The PDF tool did not load. Check the internet and reload the page.',true);return}
+  var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  doc.setFontSize(14);doc.text('HPV Vaccination: '+d.type+' list',10,12);
+  doc.setFontSize(10);doc.text(d.place+'  |  '+girls(d.rows.length-1)+'  |  '+dmy(todayIso()),10,18);
+  doc.autoTable({head:[d.rows[0]],body:d.rows.slice(1),startY:22,margin:{left:10,right:10,bottom:12},theme:'grid',
+    styles:{fontSize:8,cellPadding:1.5,overflow:'linebreak'},headStyles:{fillColor:[16,42,74]},
+    columnStyles:d.cols});
+  var n=doc.internal.getNumberOfPages();
+  for(var i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.text('Page '+i+' of '+n,W-10,H-5,{align:'right'})}
+  doc.save(d.file+'.pdf');
+}
+$('up').onclick=function(){say('');$('file').value='';$('file').click()};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  dialog('<h2>Reading '+esc(f.name)+'…</h2>');
+  var rd=new FileReader();
+  rd.onerror=function(){$('dlg').close();say('The file could not be read.',true)};
+  rd.onload=function(){setTimeout(function(){
+    var u=null;
+    try{
+      var wb=XLSX.read(new Uint8Array(rd.result),{type:'array',raw:true});
+      wb.SheetNames.some(function(n){u=readUpload(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(u&&!u.rows.length&&!u.skipped)u=null;return u});
+    }catch(e){$('dlg').close();say('This file could not be opened. Please upload an Excel (.xlsx) or CSV file.',true);return}
+    if(!u){$('dlg').close();say('No student list was found in this file. It needs a heading row with Emis_id, or with Student_name and date of birth.',true);return}
+    preview(f.name,u,matchUpload(DATA,u.rows));
+  },30)};
+  rd.readAsArrayBuffer(f);
+};
+function preview(file,u,m){
+  var LIM=300,known=knownKeys(VACC),seen={},fresh=[];
+  // Names already saved once are not asked about again.
+  m.check=m.check.filter(function(c){return !isKnown(known,c.up)});
+  var sureKey={};m.sure.forEach(function(x){sureKey[upKey(x.up)]=1});
+  u.rows.forEach(function(x){var k=upKey(x);if(seen[k]||sureKey[k]||isKnown(known,x))return;seen[k]=1;fresh.push(x)});
+  var nodate=fresh.concat(m.sure.map(function(x){return x.up})).filter(function(x){return !good(x.vdate)}).length;
+  var h='<h2>Check before saving</h2><p>'+esc(file)+': '+num(u.rows.length)+' vaccinated '+(u.rows.length===1?'name':'names')+' read.'+(u.skipped?' '+num(u.skipped)+' not marked YES.':'')+'</p>';
+  h+='<h3>'+girls(m.sure.length)+' will move from not vaccinated to Vaccinated</h3>';
+  if(m.sure.length)h+='<div class="box"><table><thead><tr><th>Name</th><th>Vaccinated on</th><th>Date of birth</th><th>EMIS ID</th><th>Block</th><th>School</th></tr></thead><tbody>'+m.sure.slice(0,LIM).map(function(x){var r=x.row;return '<tr><td class="nm">'+esc(r[7])+'</td><td class="n">'+vtext(x.up.vdate)+'</td><td class="n">'+dmy(r[10])+'</td><td class="n">'+esc(r[8])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[4])+'</td></tr>'}).join('')+'</tbody></table></div>'+(m.sure.length>LIM?'<p>First '+LIM+' shown.</p>':'');
+  if(m.check.length){
+    h+='<h3>'+num(m.check.length)+' to check</h3><p>The name or place is slightly different. Tick only if it is the same girl. Girls you do not tick stay on their list, and you will not be asked again.</p><div class="box"><table><thead><tr><th>Same girl</th><th>In your Excel</th><th>Not vaccinated list</th></tr></thead><tbody>';
+    m.check.forEach(function(c,n){c.rows.forEach(function(r,i){h+='<tr><td><input type="checkbox" class="ck" data-n="'+n+'" value="'+i+'" aria-label="Same girl: '+esc(r[7])+'"></td><td>'+(i?'':'<b>'+esc(c.up.name)+'</b><br>'+esc([dmy(c.up.dob),c.up.block,c.up.school].filter(Boolean).join(', ')))+'</td><td><b>'+esc(r[7])+'</b><br>'+esc([dmy(r[10]),r[1],r[4]].join(', '))+'</td></tr>'})});
+    h+='</tbody></table></div>';
+  }
+  if(fresh.length)h+='<h3>'+girls(fresh.length)+' will be added to the Vaccinated list</h3><p>They are vaccinated in your Excel but were not on the pending, not yet eligible or age barred lists.</p>';
+  if(nodate)h+='<h3>'+num(nodate)+' without a proper vaccination date</h3><p>They will be saved. The date shows as "Not given" or "Check".</p>';
+  // Known = already vaccinated, or being saved as vaccinated in this same upload.
+  var now=knownKeys(VACC.concat(m.sure.map(function(x){return toRow(x.up,x.row)}),u.rows.map(function(x){return toRow(x)})));
+  var nw=findNew(u.others,DATA,now);
+  function where(x){return early(x.dob)?'Not yet eligible':barred(x.dob)?'Age barred':'Pending'}
+  if(nw.add.length)h+='<h3>'+num(nw.add.length)+(nw.add.length===1?' new student':' new students')+' will be added</h3><p>They are not vaccinated and were on none of the lists.</p><div class="box"><table><thead><tr><th>EMIS No.</th><th>Name</th><th>Date of birth</th><th>School</th><th>Goes to</th></tr></thead><tbody>'+nw.add.slice(0,LIM).map(function(x){return '<tr><td class="n">'+esc(x.emis)+'</td><td class="nm">'+esc(x.name)+'</td><td class="n">'+(x.dob?dmy(x.dob):'<span class="chip">Missing</span>')+'</td><td>'+esc(x.school)+'</td><td>'+where(x)+'</td></tr>'}).join('')+'</tbody></table></div>'+(nw.add.length>LIM?'<p>First '+LIM+' shown.</p>':'');
+  if(nw.noEmis.length)h+='<h3>'+num(nw.noEmis.length)+' not added: no EMIS number</h3><p>They look new. Fill in the EMIS number in the Excel and upload it again.</p><div class="box"><table><tbody>'+nw.noEmis.slice(0,LIM).map(function(x){return '<tr><td class="nm">'+esc(x.name)+'</td><td class="n">'+esc(dmy(x.dob))+'</td><td>'+esc(x.school)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<div class="act"><button id="no">Cancel</button><button class="p" id="yes"></button></div>';
+  dialog(h);
+  function pick(){
+    var id={},rows=[],used={};
+    m.sure.forEach(function(x){id[x.row[0]]=1;var k=upKey(x.up);if(!used[k]&&!isKnown(known,x.up)){used[k]=1;rows.push(toRow(x.up,x.row))}});
+    document.querySelectorAll('.ck:checked').forEach(function(e){var c=m.check[e.dataset.n],r=c.rows[e.value],k=upKey(c.up);id[r[0]]=1;if(!used[k]){used[k]=1;rows.push(toRow(c.up,r))}});
+    fresh.forEach(function(x){var k=upKey(x);if(!used[k]){used[k]=1;rows.push(toRow(x))}});
+    return {ids:Object.keys(id),rows:rows,fresh:nw.add.map(function(x){return toRow(x).slice(0,11)})};
+  }
+  function lab(){var p=pick(),any=p.ids.length||p.rows.length||p.fresh.length;$('yes').textContent=any?'Save':'Nothing new to save';$('yes').disabled=!any}
+  document.querySelectorAll('.ck').forEach(function(c){c.onchange=lab});lab();
+  $('yes').onclick=function(){
+    var p=pick();this.disabled=true;$('no').disabled=true;this.textContent='Saving…';
+    call('saveVaccinated',[JSON.stringify(p),file],function(j){var n=JSON.parse(j);load(function(){$('dlg').close();say(girls(n.moved)+' taken off the not vaccinated lists. '+num(n.added)+' names added to Vaccinated. '+num(n.fresh)+' new students added.')})},function(){$('dlg').close()});
+  };
+}
+if(TOKEN)start();else showLogin();
+</script>
+</body>
+</html>
