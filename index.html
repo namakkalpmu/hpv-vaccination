@@ -510,11 +510,11 @@ function progress(){
   function add(rows,f){rows.forEach(function(r){var k=r[2]||'(blank)',x=m[k]=m[k]||{k:k,p:0,v:0,blocks:{}};x[f]++;if(r[1])x.blocks[r[1]]=1})}
   add(LISTS.p,'p');add(LISTS.v,'v');
   var v=LISTS.v.length,p=LISTS.p.length,b=LISTS.b.length,e=LISTS.n.length,pc=v+p?Math.floor(100*v/(v+p)):0;
-  // Vaccinated on each of the last 5 days, today included. Click a day to see the names.
+  // Vaccinated on each of the last 5 days, today first. Click a day to see the names.
   var perDay={},five=[];
   LISTS.v.forEach(function(r){perDay[r[11]]=(perDay[r[11]]||0)+1});
-  for(var g=4;g>=0;g--){var w=new Date();w.setHours(12,0,0,0);w.setDate(w.getDate()-g);five.push(w.getFullYear()+'-'+pad(w.getMonth()+1)+'-'+pad(w.getDate()))}
-  $('days').innerHTML='<strong>💉 Vaccinated, last 5 days</strong>'+five.map(function(x,i){return '<button data-day="'+x+'">'+(i===4?'Today':dmy(x))+'<b>'+num(perDay[x]||0)+'</b></button>'}).join('');
+  for(var g=0;g<5;g++){var w=new Date();w.setHours(12,0,0,0);w.setDate(w.getDate()-g);five.push(w.getFullYear()+'-'+pad(w.getMonth()+1)+'-'+pad(w.getDate()))}
+  $('days').innerHTML='<strong>💉 Vaccinated, last 5 days</strong>'+five.map(function(x,i){return '<button data-day="'+x+'">'+(i===0?'Today':dmy(x))+'<b>'+num(perDay[x]||0)+'</b></button>'}).join('');
   $('days').querySelectorAll('button').forEach(function(e){e.onclick=function(){openList('','v');$('on').value=e.dataset.day;draw()}});
   URGENT=LISTS.p.filter(function(r){var d=daysTo(turns(r[10]));return d!==''&&d<=15}); // already oldest first
   $('status').textContent=URGENT.length?girls(URGENT.length)+' will turn 15 and become age barred. Vaccinate them first.':'No pending girl becomes age barred in the next 15 days.';
